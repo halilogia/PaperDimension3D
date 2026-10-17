@@ -1,0 +1,20 @@
+{
+  "name": "gravi-pixi3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@pixi/3d": "file:./pixi-3d-0.1.0-beta.2.tgz",
+    "pixi.js": "latest"
+  },
+  "devDependencies": {
+    "@types/web": "latest",
+    "typescript": "^5.9.0",
+    "vite": "latest"
+  }
+}
