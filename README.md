@@ -1,44 +1,30 @@
-# Gravi WebGPU Showcase
+# ⚡ QUANTUM SURGE 3D — PixiJS 3D WebGPU Engine Tech Demo
 
-Interactive PixiJS v8 + `@pixi/3d` (closed beta `0.1.0-beta.2`) demo: WebGPU-first, a 3D mascot ("Gravi") and a neon 2D HUD rendered in a **single canvas**.
+Tamamen özgün, yüksek tempolu ve tarayıcıda saf **WebGPU** ile çalışan 3D bilimkurgu tünel ve refleks oyunu. PixiJS v8 çekirdeği ve kapalı beta `@pixi/3d` motoru kullanılarak sıfırdan geliştirilmiştir.
 
-## Setup
+## 🎮 Oynanış ve Kontroller
+
+* **Yönlendirme:** `A` / `D` veya `Sol` / `Sağ` Ok Tuşları veya **Fare Hareketi**
+* **Hiper-Hızlandırma (Quantum Boost):** `Boşluk (Spacebar)`
+* **Kamera Değiştirme:** Sağ alttaki `[📷 CAMERA]` butonu (Üçüncü Şahıs / Kokpit / Sinematik Yörünge)
+* **Hedef:** Kırmızı kuantum anomalilerinden (`Icosahedron` & `TorusKnot`) kaçın, altın enerji çekirdeklerini (`Hyper-Cores`) toplayarak kombonu x8'e katla!
+
+## 🔬 Neden Bir "Teknoloji Demosu"?
+
+1. **Saf Prosedürel 3D Geometri:** Dışarıdan hiçbir model dosyası indirilmez. Oyundaki gemi, tünel halkaları, kuantum tuzakları ve parçacıklar doğrudan `@pixi/3d`'nin yerel `ConeGeometry`, `SphereGeometry`, `CubeGeometry`, `CylinderGeometry`, `TorusGeometry` ve `TorusKnotGeometry` sınıflarıyla gerçek zamanlı üretilir.
+2. **PBR Metalik & Emissive Işıklandırma:** 4 adet dinamik ışık kaynağı (Güneş Key Light, Ortam Işığı, Neon Camgöbeği & Macenta Noktasal Işıklar) ve yansımalı PBR materyaller (`Material3D`).
+3. **Hibrit 2D + 3D Tek Tuval Mimarisi:** PixiJS v8'in 2D `Graphics` ve `Text` motoru ile 3D WebGPU sahnesi tek bir WebGPU tuvalinde sıfır gecikmeyle harmanlanır.
+4. **Dahili Prosedürel Web Audio API:** Dış ses dosyası olmadan tarayıcının yerel ses sentezleyicisi ile oluşturulan fütüristik ses efektleri.
+5. **Canlı Telemetri HUD:** Anlık FPS, hız (km/s), kat edilen mesafe ve draw call sayaçları ekranda canlı olarak akar.
+
+## 🚀 Çalıştırma
 
 ```sh
-npm install        # installs pixi.js and the local ./pixi-3d-0.1.0-beta.2.tgz
+npm install
 npm run dev        # http://localhost:5173
 npm run build      # tsc type-check + vite build -> dist/
-npm run preview
 ```
 
-Requires a WebGPU-capable browser (Chrome/Edge 113+, Safari 26+). Pixi falls back to WebGL automatically; the HUD badge shows the active backend.
+## Teşekkür
 
-> The beta tarball must stay in the repo root (`npm ci` in CI needs it). Keep the beta code and builds private, as requested by the PixiJS team.
-
-## WebGPU features
-
-- `Application.init({ preference: 'webgpu' })` with a `View3D` (`autoResize`) layered under the 2D stage.
-- Three-point lighting: warm `DirectionalLight` key, `AmbientLight` + hemisphere fill, cyan and purple `PointLight` rim lights behind the model.
-- `Model3D` loading of `public/models/gravi.glb` via `Assets.load`; the embedded skeletal `Idle` animation loops.
-- `OrbitCamera` with damping; **Reset Camera** restores the saved view.
-- Cursor tracking with frame-rate-independent lerp damping (yaw / pitch / lean); click or **Jump** triggers a physics bounce with squash & stretch.
-- HUD built with Pixi `Text` + `Graphics`: title, status badge, live FPS/renderer counter, buttons (Reset Camera, Jump, Toggle Lighting).
-
-## Architecture
-
-```
-src/main.ts                    app init, 3D scene, lights, model, input/physics loop, HUD
-public/models/gravi.glb        model
-vite.config.ts                 base './' for GitHub Pages
-.github/workflows/deploy.yml   build + deploy to Pages on push to main
-```
-
-Stage order: `View3D` (3D) → `hud` Container (2D). HUD buttons stop event propagation so they don't trigger a bounce.
-
-## Deployment
-
-Enable **Settings → Pages → Source: GitHub Actions**, then push to `main`.
-
-## Thanks
-
-Huge thanks to **Zyie** and the **PixiJS team** for the `@pixi/3d` closed beta and for PixiJS v8.
+Huge thanks to **Zyie** and the **PixiJS team** for the `@pixi/3d` closed beta and PixiJS v8 WebGPU engine.
