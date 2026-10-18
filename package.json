@@ -1,12 +1,13 @@
 {
-  "name": "quantum-surge-3d",
+  "name": "katman-perspective-atlas",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/game.test.mjs"
   },
   "dependencies": {
     "@pixi/3d": "file:./pixi-3d-0.1.0-beta.2.tgz",

@@ -1,30 +1,46 @@
-# ⚡ QUANTUM SURGE 3D — PixiJS 3D WebGPU Engine Tech Demo
+# KATMAN — Perspective Atlas
 
-Tamamen özgün, yüksek tempolu ve tarayıcıda saf **WebGPU** ile çalışan 3D bilimkurgu tünel ve refleks oyunu. PixiJS v8 çekirdeği ve kapalı beta `@pixi/3d` motoru kullanılarak sıfırdan geliştirilmiştir.
+A small playable perspective puzzle built from scratch with PixiJS v8 and the official `@pixi/3d` beta. Turkish player-facing text lives in `src/shared/i18n.ts`. All geometry and sound are generated locally; no model, image, font or audio downloads are required.
 
-## 🎮 Oynanış ve Kontroller
+## Run
 
-* **Yönlendirme:** `A` / `D` veya `Sol` / `Sağ` Ok Tuşları veya **Fare Hareketi**
-* **Hiper-Hızlandırma (Quantum Boost):** `Boşluk (Spacebar)`
-* **Kamera Değiştirme:** Sağ alttaki `[📷 CAMERA]` butonu (Üçüncü Şahıs / Kokpit / Sinematik Yörünge)
-* **Hedef:** Kırmızı kuantum anomalilerinden (`Icosahedron` & `TorusKnot`) kaçın, altın enerji çekirdeklerini (`Hyper-Cores`) toplayarak kombonu x8'e katla!
-
-## 🔬 Neden Bir "Teknoloji Demosu"?
-
-1. **Saf Prosedürel 3D Geometri:** Dışarıdan hiçbir model dosyası indirilmez. Oyundaki gemi, tünel halkaları, kuantum tuzakları ve parçacıklar doğrudan `@pixi/3d`'nin yerel `ConeGeometry`, `SphereGeometry`, `CubeGeometry`, `CylinderGeometry`, `TorusGeometry` ve `TorusKnotGeometry` sınıflarıyla gerçek zamanlı üretilir.
-2. **PBR Metalik & Emissive Işıklandırma:** 4 adet dinamik ışık kaynağı (Güneş Key Light, Ortam Işığı, Neon Camgöbeği & Macenta Noktasal Işıklar) ve yansımalı PBR materyaller (`Material3D`).
-3. **Hibrit 2D + 3D Tek Tuval Mimarisi:** PixiJS v8'in 2D `Graphics` ve `Text` motoru ile 3D WebGPU sahnesi tek bir WebGPU tuvalinde sıfır gecikmeyle harmanlanır.
-4. **Dahili Prosedürel Web Audio API:** Dış ses dosyası olmadan tarayıcının yerel ses sentezleyicisi ile oluşturulan fütüristik ses efektleri.
-5. **Canlı Telemetri HUD:** Anlık FPS, hız (km/s), kat edilen mesafe ve draw call sayaçları ekranda canlı olarak akar.
-
-## 🚀 Çalıştırma
+Use Node.js 24 or newer (the tests use native TypeScript stripping).
 
 ```sh
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # tsc type-check + vite build -> dist/
+npm ci
+npm run dev -- --host 127.0.0.1
+npm run build
+npm test
 ```
 
-## Teşekkür
+The beta dependency is installed from the existing local `pixi-3d-0.1.0-beta.2.tgz` archive. Keep the beta package and builds within the beta distribution terms.
 
-Huge thanks to **Zyie** and the **PixiJS team** for the `@pixi/3d` closed beta and PixiJS v8 WebGPU engine.
+## Play
+
+- A/D or Left/Right: move along the islands.
+- Space: jump. W/Up also jumps in flat mode.
+- P, Tab or the dimension button: smoothly change between a front-facing orthographic view and a 45-degree isometric diorama.
+- W/S or Up/Down in 3D: move in depth.
+- Drag in 3D: adjust the viewing angle.
+- R: restart. The sound button toggles synthesized audio.
+
+Collect six crystals and enter the portal on the gold island. Flat mode merges depth layers for landing and ordinary crystal collection; landing transfers the player to that island's actual depth. The sixth crystal requires depth movement behind the portal. The fourth island is a checkpoint. Falls retain collected crystals. The timer stops at victory; replay resets the run.
+
+## Architecture
+
+- `src/main.ts`: application composition and fixed-step game loop.
+- `src/core/game.ts`: dependency-free simulation, level data, collision and progression.
+- `src/features/world/index.ts`: shared geometry, PBR materials, lights, shadows and camera transition.
+- `src/features/hud/index.ts`: responsive PixiJS 2D HUD and buttons.
+- `src/features/audio/index.ts`: gesture-activated Web Audio synthesizer.
+- `src/pipelines/controls.ts`: keyboard and pointer input.
+- `src/plugins/renderer.ts`: WebGPU preference, WebGL2 support and resolution cap.
+- `src/shared/i18n.ts`: player-facing text catalog.
+
+The camera stays orthographic: the flat view is exactly aligned to X/Y, while the angled view reveals real 3D geometry without a projection discontinuity. Simulation runs at 120 Hz with bounded catch-up; rendering follows the display. `?renderer=webgl` selects WebGL explicitly for compatibility checks.
+
+## Verification
+
+`npm run build` type-checks and bundles the application. `npm test` covers projected versus depth-aware landing, a complete playable route including the depth-only crystal, checkpoint recovery, unique collection and victory timer freeze. Visual rendering, audio playback and frame rate must additionally be checked in a GPU-capable browser; automated simulation tests do not prove those properties.
+
+Thanks to Zyie and the PixiJS team for PixiJS and the official 3D beta.
