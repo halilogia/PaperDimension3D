@@ -1,46 +1,49 @@
-# KATMAN — Perspective Atlas
+# PAPER DIMENSION 3D
 
-A small playable perspective puzzle built from scratch with PixiJS v8 and the official `@pixi/3d` beta. Turkish player-facing text lives in `src/shared/i18n.ts`. All geometry and sound are generated locally; no model, image, font or audio downloads are required.
+A 2.5D diorama platformer: a **real 3D perspective world** (blocks, ramps, floating islands, dynamic lights, shadows, fog) populated by **2D paper-cutout characters** that stand upright in 3D space — Paper Mario / Don't Starve style. Built with PixiJS v8 and the closed-beta `@pixi/3d` (`0.1.0-beta.2`), WebGPU first (WebGL fallback: `?renderer=webgl`).
 
 ## Run
 
-Use Node.js 24 or newer (the tests use native TypeScript stripping).
+Node.js 24+ (tests use native TypeScript stripping).
 
 ```sh
-npm ci
-npm run dev -- --host 127.0.0.1
-npm run build
-npm test
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # tsc --noEmit && vite build
+npm test           # unit tests + a bot that completes the level
 ```
-
-The beta dependency is installed from the existing local `pixi-3d-0.1.0-beta.2.tgz` archive. Keep the beta package and builds within the beta distribution terms.
 
 ## Play
 
-- A/D or Left/Right: move along the islands.
-- Space: jump. W/Up also jumps in flat mode.
-- P, Tab or the dimension button: smoothly change between a front-facing orthographic view and a 45-degree isometric diorama.
-- W/S or Up/Down in 3D: move in depth.
-- Drag in 3D: adjust the viewing angle.
-- R: restart. The sound button toggles synthesized audio.
+| Input | Action |
+| --- | --- |
+| A / D, ← / → | run along the path (camera-relative) |
+| W / S, ↑ / ↓ | move in depth |
+| Space | jump (hold for higher) |
+| Mouse drag, Q / E | orbit the diorama camera · wheel zooms · C resets |
+| M / L / R | sound / neon lights / restart |
 
-Collect six crystals and enter the portal on the gold island. Flat mode merges depth layers for landing and ordinary crystal collection; landing transfers the player to that island's actual depth. The sixth crystal requires depth movement behind the portal. The fourth island is a checkpoint. Falls retain collected crystals. The timer stops at victory; replay resets the run.
+Collect coins and the 5 crystals, stomp slimes, avoid spikes, hit the flags (checkpoints) and reach the 3D portal at the summit — it opens with 3 crystals. 3 hearts; falling costs a heart.
 
-## Architecture
+## How it works
 
-- `src/main.ts`: application composition and fixed-step game loop.
-- `src/core/game.ts`: dependency-free simulation, level data, collision and progression.
-- `src/features/world/index.ts`: shared geometry, PBR materials, lights, shadows and camera transition.
-- `src/features/hud/index.ts`: responsive PixiJS 2D HUD and buttons.
-- `src/features/audio/index.ts`: gesture-activated Web Audio synthesizer.
-- `src/pipelines/controls.ts`: keyboard and pointer input.
-- `src/plugins/renderer.ts`: WebGPU preference, WebGL2 support and resolution cap.
-- `src/shared/i18n.ts`: player-facing text catalog.
+- **3D world** — `View3D` + `Mesh3D` with `CubeGeometry` (blocks, grass caps, neon rims), tilted slabs (ramps), `CylinderGeometry` pillars, `ConeGeometry` mountains, `TorusGeometry` portal, `SphereGeometry` stars. `DirectionalLight` (cascaded shadows), `AmbientLight`, moving cyan/pink neon `PointLight`s, per-crystal lights, linear fog and a gradient sky.
+- **Paper cutouts** — hero, slimes, spikes, coins, crystals, trees and flags are canvas-drawn textures (white paper edge) on upright `PlaneGeometry` cards. Cards yaw toward the camera, wobble while running, squash & stretch on jump/land and flip like paper when turning. Blob shadows follow ground height; the real lights shade the cards.
+- **Camera** — smoothed perspective follow with look-ahead; orbiting reveals the true depth of the world.
+- **Audio** — Web Audio chiptune SFX and a looping arpeggio, no audio files.
+- **HUD** — PixiJS `Text`/`Graphics` on the same canvas.
 
-The camera stays orthographic: the flat view is exactly aligned to X/Y, while the angled view reveals real 3D geometry without a projection discontinuity. Simulation runs at 120 Hz with bounded catch-up; rendering follows the display. `?renderer=webgl` selects WebGL explicitly for compatibility checks.
+## Architecture (PMA)
 
-## Verification
+```
+src/core/        level.ts (data), game.ts (pure simulation, 120 Hz), camera.ts (pure math)
+src/features/    world/ (3D scene + sprites), hud/, audio/
+src/pipelines/   input.ts (keyboard/pointer → intent + camera rig)
+src/main.ts      composition and fixed-step loop
+tests/           game, camera, level (bot playthrough)
+archives/        previous attempts
+```
 
-`npm run build` type-checks and bundles the application. `npm test` covers projected versus depth-aware landing, a complete playable route including the depth-only crystal, checkpoint recovery, unique collection and victory timer freeze. Visual rendering, audio playback and frame rate must additionally be checked in a GPU-capable browser; automated simulation tests do not prove those properties.
+`core/` has zero rendering/DOM dependencies, which is why the whole game — including a full playthrough — is unit-testable.
 
-Thanks to Zyie and the PixiJS team for PixiJS and the official 3D beta.
+Thanks to Zyie and the PixiJS team for PixiJS and the 3D closed beta. Keep the beta tarball and builds within the beta terms.
