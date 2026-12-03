@@ -67,11 +67,15 @@ archives/        previous attempts
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layer structure, Pure Core pattern, and data flow |
 | [ROADMAP.md](ROADMAP.md) | Release milestones, current sprint, and future vision |
 | [CHANGELOG.md](CHANGELOG.md) | Version history following Keep a Changelog standard |
-| [KNOWLEDGE.md](KNOWLEDGE.md) | Architectural decisions (ADR) and technical gotchas |
-| [TASKS.md](TASKS.md) | Active sprint backlog and completed tasks |
+| [KNOWLEDGE.md](KNOWLEDGE.md) | Architectural decisions (ADR), invariants, and technical gotchas |
+| [TASKS.md](TASKS.md) | Active sprint backlog, release gate, and completed tasks |
+| [AGENTS.md](AGENTS.md) | Agent governance, coding rules, and verification commands |
 | [SKILLS.md](SKILLS.md) | Definition of Done (DoD) and engineering guidelines |
+| [DESIGN.md](DESIGN.md) | Design tokens, visual atmosphere, and component rules |
 | [LICENSE](LICENSE) | GNU General Public License v3.0 (GPL-3.0) |
 
 ---
 
 Thanks to Zyie and the PixiJS team for PixiJS and the 3D closed beta. Keep the beta tarball and builds within the beta terms.
+
+- [DESIGN.md](DESIGN.md) — Görsel tasarım sistemi ve bileşen spesifikasyonu
