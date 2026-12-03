@@ -1,5 +1,59 @@
 # Knowledge Base — PAPER DIMENSION 3D
 
+Durable engineering memory for the paper-cutout diorama platformer. Session-level notes live in
+`brain/knowledge.md`; this file holds the decisions that must survive every sprint.
+
+## Architectural decisions
+
+### ADR-01 · Pure core simulation
+**Context:** Rendering-bound game logic cannot be regression-tested cheaply.
+**Decision:** `src/core/` (`game.ts`, `level.ts`, `camera.ts`) has zero DOM, canvas or GPU imports.
+**Consequence:** The whole game, including a full bot playthrough, runs headless in `npm test` in ~250ms.
+
+### ADR-02 · Billboarded paper cutouts
+**Context:** Rigged 3D characters demand an asset pipeline the project does not have.
+**Decision:** Draw characters on a 256px canvas once (fat white rim pass, then color pass) and map the
+texture onto an upright `PlaneGeometry` card that yaws toward the camera.
+**Consequence:** Paper Mario silhouette language with zero binary art assets; every sprite is code.
+
+### ADR-03 · Fixed 120 Hz step, interpolated presentation
+**Context:** Variable `requestAnimationFrame` deltas made jumps frame-rate dependent.
+**Decision:** Accumulate time in `main.ts`, step the pure simulation at a fixed 1/120s, render once per frame.
+**Consequence:** Deterministic tests, identical physics on 60/120/144 Hz displays.
+
+### ADR-04 · Closed-beta tarball
+`@pixi/3d` ships as `file:./pixi-3d-0.1.0-beta.2.tgz`. Never publish or redistribute it outside the
+beta terms; remote deployments must keep the artefact private.
+
+### ADR-05 · Zero-asset audio
+Chiptune SFX and the arpeggio loop are synthesized with Web Audio oscillators — no `.mp3`/`.ogg`
+files, no loading state, mute is a single gain node.
+
+## Traps we already hit
+
+- **WebGPU first, WebGL fallback.** Initialize `Application` with `preference: 'webgpu'`; `?renderer=webgl`
+  must stay a working escape hatch. Never assume the adapter exists.
+- **Canvas textures and colour space.** Sprite canvases are drawn in sRGB; feeding them through a
+  linear pipeline washes the paper rim to grey. Keep rim `#F4F1FF` literal.
+- **Billboard yaw vs. camera orbit.** Yaw cards from the camera azimuth, not from player facing, or
+  characters disappear edge-on while orbiting.
+- **Shadow cascades are expensive.** Three cascades at `maxDistance: 45` is the shipping budget;
+  raising it halves frame rate on integrated GPUs.
+- **Fog hides the diorama edge.** Falling off is a mechanic; do not push `far` past 110 or the
+  intended fall reads as a rendering bug.
+- **Headless Chrome on Windows** needs `--use-angle=d3d11` to bind a real GPU adapter for visual runs.
+
+## Invariants
+
+1. `core/` stays pure — no imports from `features/` or `pipelines/`.
+2. One canvas, one `Application`; HUD is a Pixi container, not DOM.
+3. Every new gameplay rule gets a headless test before it gets a sprite.
+4. Determinism: same input sequence ⇒ same state hash, always.
+
+---
+
+## 🧠 Ek Teknik Notlar ve Bilgi Tabanı
+
 Engineering memory: invariants, decisions, gotchas and conventions proven by the code in
 `src/`. Every fact below is traceable to a file; nothing here is aspirational.
 
