@@ -7,6 +7,8 @@
 
 A 2.5D diorama platformer: a **real 3D perspective world** (blocks, ramps, floating islands, dynamic lights, shadows, fog) populated by **2D paper-cutout characters** that stand upright in 3D space — Paper Mario / Don't Starve style. Built with PixiJS v8 and the closed-beta `@pixi/3d` (`0.1.0-beta.2`), WebGPU first (WebGL fallback: `?renderer=webgl`).
 
+![Paper Dimension 3D Preview](screenshots/preview.png)
+
 ```mermaid
 flowchart LR
     A["Pure Core Simulation<br/>(120 Hz Fixed Tick)"] --> B["Camera Rig<br/>(Damped Orbit)"]
