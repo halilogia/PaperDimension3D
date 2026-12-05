@@ -1,5 +1,6 @@
 # PAPER DIMENSION 3D
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-success.svg?logo=github)](https://halilogia.github.io/PaperDimension3D/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![PixiJS](https://img.shields.io/badge/PixiJS-v8-ff69b4.svg)](https://pixijs.com/)
 [![WebGPU](https://img.shields.io/badge/Graphics-WebGPU%20%7C%20WebGL-green.svg)](https://www.w3.org/TR/webgpu/)
